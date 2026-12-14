@@ -1,0 +1,180 @@
+1. Layihənin məqsədi — Project Objective
+
+Layihənin əsas məqsədi Seattle şəhərində Airbnb platformasında yerləşdirilmiş elanların qiymət, doluluq, təxmini gəlir və ərazi üzrə performans göstəricilərini təhlil etmək,
+bazardakı tendensiyaları müəyyənləşdirmək və potensial investorlar üçün məlumatlara əsaslanan tövsiyələr təqdim etməkdir.
+
+2. Layihənin ardıcıllığı — Project Workflow
+
+1. Data Import & Data Quality Assessment — Transform Data vasitəsilə məlumatların Power BI-a import edilməsi, məlumat keyfiyyətinin və istifadə olunacaq sütunların yoxlanılması.
+2. Data Cleaning & Transformation — Power Query vasitəsilə məlumatların təmizlənməsi, məlumat tiplərinin müəyyənləşdirilməsi, 
+lazımsız sütunların silinməsi və hesablamalar üçün məlumatların hazırlanması.
+3. Data Modeling — Close & Apply əməliyyatından sonra mövcud Listings və Calendar cədvəllərinin, həmçinin əlavə yaradılmış Date Table cədvəlinin modelləşdirilməsi və əlaqələrin qurulması.
+4. DAX Measures & KPI Development — Analiz üçün tələb olunan əsas measure-ların yaradılması və onların ayrıca Measures Table daxilində yerləşdirilməsi.
+5. Data Visualization & Dashboard Development — Tələb olunan vizualların, KPI kartlarının, cədvəllərin və slicer-lərin yaradılması.
+6. Interactive Features & What-if Analysis — What-if Parameter, Dynamic TOPN, Drill-through, Bookmarks, Conditional Formatting və digər interaktiv funksionallıqların qurulması və yoxlanılması.
+7. Business & Investor Insights — Dashboard əsasında əldə olunan nəticələrin təhlil edilməsi və investorlar üçün tövsiyələrin hazırlanması.
+
+3. Məlumat keyfiyyəti və metodoloji qərarlar — Data Quality & Methodological Decisions
+
+3.1. Missing Price Values
+Power Query-də apardığım yoxlama zamanı Calendar cədvəlinin `price` sütununda 459,028 (təxminən 33%) boş dəyərin olduğunu müəyyən etdim.Əlavə olaraq əlçatan olmayan tarixlər 
+üzrə qiymət məlumatlarının da mövcud olmadığını müşahidə etdim.Bu problemin gəlir hesablamalarında yanlış nəticələrə səbəb ola biləcəyini nəzərə aldım.
+Bu səbəbdən gəliri hesablayarkən calendar[price] əvəzinə listings[price] sütunundan istifadə etməyə qərar verdim.Hər bir elanın Listings cədvəlindəki qiymətini onun 
+rezervasiya edilmiş kimi qəbul olunan gecələrinin sayına vuraraq təxmini gəliri hesabladım.Bu yanaşma gündəlik qiymət dəyişikliklərini tam əks etdirmədiyindən 
+əldə etdiyim göstəricini faktiki gəlir deyil, Estimated Revenue Potential adlandırdım.
+
+3.2. Availability and Occupancy Assumption
+Calendar cədvəlinin available sütununda iki fərqli dəyər var:
+- t (true) — elanın həmin tarixdə əlçatan olması.
+- f (false) — elanın həmin tarixdə əlçatan olmaması.
+Hesablamaları daha rahat aparmaq üçün IsBooked adlı yeni sütun yaratdım və f dəyərlərini 1, t dəyərlərini isə 0 olaraq qeyd etdim.Lakin əlçatan olmayan tarixlərin həmişə 
+faktiki rezervasiya demək olmadığını da nəzərə aldım.Ev sahibləri şəxsi səbəblərdən müəyyən tarixləri bloklaya bilərlər.Bu səbəbdən doluluq və gəlir göstəricilərini təxmini göstəricilər kimi baxdım.
+
+3.3. Date Range
+Calendar cədvəlini araşdırarkən ilk tarixin 4 yanvar 2016-cı il, son tarixin isə 2 yanvar 2017-ci il olduğunu müəyyən etdim.Dataset ümumilikdə 365 fərqli tarixi əhatə edir.
+2016-cı ilin yanvar və 2017-ci ilin yanvar aylarının tam ayı əhatə etmədiyini nəzərə alaraq aylıq göstəriciləri müqayisə edərkən bu ayları nəzərə almadım.
+
+3.4. Data Cleaning
+Listings cədvəlindəki sütunlardan analiz üçün əhəmiyyət daşımayan sütunları sildim və nəticədə 20 əsas sütun saxladım.Bununla cədvəli daha sadə formaya gətirdim.
+
+3.5. Median Price Selection
+Qiymət analizində əsas göstəricilərdən biri kimi median qiymətdən istifadə etdim.Median qiymət ekstremal qiymətlərdən və outlier-lardan ədədi ortalamaya nisbətən daha az təsirləndiyindən 
+bazardakı daha real elan qiymətini müəyyənləşdirmək üçün daha uyğundur.
+
+4. Əldə olunan nəticələr və biznes müşahidələri — Business Insights
+
+4.1. Overall Market Performance
+
+Ümumi bazar göstəricilərini analiz etdikdə aşağıdakı nəticələri əldə etdim:
+
+Estimated Revenue Potential — $59.42M
+Median Listing Price — $100
+Estimated Occupancy Rate — 33%
+
+Ən yüksək median qiymətin $174 ilə Briarcliff ərazisinə, ən yüksək təxmini doluluq göstəricisinin isə 54.67% ilə South Lake Union ərazisinə məxsusdur.
+Bu nəticədən belə qənaətə gəldim ki, ən yüksək qiymətə malik ərazilərlə ən yüksək doluluğa malik ərazilər həmişə eyni olmur.
+
+4.2. Price Band Performance
+
+Qiymət kateqoriyaları üzrə analiz apararkən North Beach/Blue Ridge ərazisi yüksək doluluq müşahidə etmək olar:
+
+Budget kateqoriyası üzrə təxminən 99% doluluq;
+Standard kateqoriyası üzrə təxminən 99% doluluq;
+Luxury kateqoriyası üzrə təxminən 75% doluluq müşahidə etdim.
+
+Premium qiymət kateqoriyasını araşdırdıqda isə Pinehurst ərazisində təxminən 98% doluluq göstəricisinin olduğunu müəyyən etdim.
+
+4.3. Room Type Performance
+
+Otaq tipləri üzrə analiz apararkən ən yüksək ümumi doluluq göstəricisinə malik South Lake Union ərazisində elanların təxminən 65%-nin Entire Home/Apt kateqoriyasına aid olduğunu müəyyən etdim.
+Lower Queen Anne ərazisində isə Shared Room kateqoriyası üzrə təxminən 99% doluluq göstəricisinə malikdir.Bu nəticələrdən fərqli ərazilərdə müxtəlif otaq tiplərinin 
+fərqli performans göstərə biləcəyi qənaətinə gəlmək olar.Bununla belə, yüksək doluluq göstəricilərinin etibarlılığını qiymətləndirmək üçün hər bir otaq tipi üzrə elan sayının da nəzərə alınmasını vacibdir.
+
+4.4. Broadway — High Revenue and Market Size
+
+Ərazilərin əsas performans göstəricilərini, Broadway ərazisinin ümumi göstəriciləri.
+
+Estimated Revenue Potential — $6,510,888
+Median Listing Price — $100
+Active Listings — 397
+Estimated Occupancy Rate — 38%
+
+Median qiymətin ümumi bazar medianına bərabər olmasına baxmayaraq, Broadway ərazisi yüksək ümumi gəlirə malikdir.
+Bu nəticəni əsasən ərazidəki böyük elan sayı və ümumi bazar göstəricisindən yüksək doluluq səviyyəsi ilə əlaqələndirmək olar.
+
+4.5. South Lake Union — Revenue Efficiency
+
+Analiz zamanı yalnız ümumi gəlir göstəricisinə əsaslanaraq bir ərazinin investisiya potensialını qiymətləndirməyin kifayət etmir.Buna nümunə olaraq South Lake Union ərazisini araşdırdım.
+Bu ərazi yüksək qiymət və doluluq göstəricilərinə malik olmasına baxmayaraq, təxminən $689,000 ümumi təxmini gəlirə və cəmi 27 aktiv elana malikdir.
+Daha ətraflı nəticə əldə etmək üçün Broadway və South Lake Union ərazilərinin elan başına düşən təxmini gəlirlərini müqayisə etdim.
+
+Estimated Revenue - $6,510,888 | ~$689,000 
+Active Listings - 397 | 27 
+Revenue per Listing - ~$16,400 | ~$25,519 
+
+4.6. Belltown — Pricing and Revenue Performance
+
+Araşdırdığım digər ərazilərdən biri də Belltown oldu.Bu ərazi üzrə göstəricilər:
+
+Median Listing Price — $139
+Estimated Occupancy Rate — 37%
+Estimated Revenue Potential — $5,294,810
+
+Belltown ərazisinin South Lake Union ilə müqayisədə daha aşağı doluluq göstəricisinə malik olmasına baxmayaraq, daha yüksək ümumi gəlir potensialına sahib olduğunu görmək olur.
+Bu fərqdən belə qənaətə gəldim ki, ümumi gəlir yalnız qiymət və doluluq göstəricilərindən deyil, həmçinin elan sayından və rezervasiya edilmiş kimi qəbul olunan gecələrin sayından da asılıdır.
+
+4.7. Wallingford — Revenue Despite Lower Occupancy
+
+Digər maraqlı ərazilərdən biri Wallingford oldu.Bu ərazi üzrə aşağıdakı göstəriciləri müəyyən etdim:
+
+Median Listing Price — $100
+Estimated Occupancy Rate — 29%
+Estimated Revenue Potential — $2,785,352
+
+Median qiymətin ümumi bazar medianına bərabər, doluluq göstəricisinin isə bazar göstəricisindən aşağı olmasına baxmayaraq, Wallingford ərazisinin ümumi gəlir baxımından 
+daha yüksək qiymət və doluluğa malik bir sıra əraziləri qabaqladığını müşahidə etdim.Bu nəticə göstərir ki, yüksək ümumi gəlir həmişə yüksək qiymət və ya yüksək doluluq hesabına formalaşmır.
+Gəlir fərqinin səbəblərini daha dəqiq müəyyənləşdirmək üçün aktiv elan sayı və elan başına düşən gəlir göstəricilərinin də nəzərə alınması lazımdır.
+
+4.8. Monthly Trends and Seasonality
+
+Aylar üzrə göstəricilərin necə dəyişdiyinə baxanda 2016-cı ilin iyul ayına qədər ciddi artım və azalmaların olmadığını,
+median qiymətin isə azalmadığını müşahidə etdim.2016-cı ilin iyul ayında göstəricilərinə baxanda isə görünür ki,göstəricilər pik səviyyəyə çatıb:
+
+Median Price — $115
+Estimated Occupancy Rate — 37%
+Estimated Revenue Potential — $5.6M
+
+İyul ayından sonra həm gəlir, həm də doluluq göstəricilərində ümumi azalma başladığını görünür.Median qiymətin isə dekabr ayında müəyyən qədər artsa da, 
+daha sonra yenidən azalır.Bu nəticələrə əsasən yay mövsümündə daha yüksək qiymət və gəlir potensialının mövcud ola biləcəyi qənaətinə gəlmək olar.
+Lakin dataset yalnız bir illik dövrü əhatə etdiyindən bu tendensiyanın hər il təkrarlanacağını təsdiqləmək olmur.
+
+5. What-if Analysis
+
+Qiymət dəyişikliklərinin təxmini gəlirə necə təsir etdiyini araşdırmaq üçün What-if Parameter yaratdım.
+Bu analiz zamanı doluluq göstəricisini sabit saxlayaraq qiymətlərin dəyişməsinin ümumi gəlirə təsirini yoxladım.
+
+Base Revenue- $59.42M
+Price Change- +20% 
+Adjusted Revenue- $71.30M 
+Revenue Impact- +$11.88M 
+
+Bu nəticədən qiymət dəyişikliklərinin ümumi gəlirə əhəmiyyətli təsir göstərə biləcəyi qənaətinə gəldim.Lakin real bazar şəraitində qiymət artımının 
+tələbatın və doluluq göstəricisinin azalmasına səbəb ola biləcəyini də nəzərə alınmalıdır.Buna görə də What-if Analysis-də doluluğun sabit qalması fərziyyəsi qəbul edilməlidir.
+
+6. İnvestorlar üçün əsas nəticələr — Investor Insights
+
+Insight 1 — Investment Location Selection
+South Lake Union ərazisinin 54.67% təxmini doluluq və hər elana düşən təxminən $25,519 gəlir göstəricisinə malik olduğunu müəyyən etdim.
+Bu göstəricilərə əsasən yüksək doluluq və elan başına gəlir potensialına üstünlük verən investorların South Lake Union ərazisini potensial investisiya istiqaməti kimi daha ətraflı araşdırmasını məntiqlidir.
+
+Insight 2 — Market Size vs. Revenue Efficiency
+Broadway ərazisinin $6.51M təxmini gəlir və 397 aktiv elanla böyük kirayə bazarına malik olduğu görünür.Lakin South Lake Union ərazisində elan başına düşən təxmini gəlirin 
+Broadway-dən təxminən 56% yüksək olduğunu hesabladım.Bu səbəbdən investorların ərazi seçərkən yalnız ümumi gəlirə deyil,
+elan başına düşən gəlirə, doluluq göstəricisinə və investisiya xərclərinə də diqqət yetirməlidir.
+
+Insight 3 — Price Segment Opportunities
+Qiymət kateqoriyaları üzrə analiz zamanı North Beach/Blue Ridge ərazisində Budget və Standard kateqoriyaları üzrə 99%, Pinehurst ərazisində isə Premium kateqoriyası üzrə 98% doluluq müşahidə etdim.
+Bu nəticələrə əsasən həmin qiymət seqmentlərinin potensial investisiya imkanları kimi araşdırılmasını aparıla bilər.Lakin yekun investisiya qərarından əvvəl 
+həmin ərazilərin aktiv elan saylarınada baxmaq lazımdır,bəlkə 99% göstəriciyə malik ərazinin elan sayı elə 1-dir.
+
+Insight 4 — Seasonal Pricing Strategy
+2016-cı ilin iyul ayında $115 median qiymət, 37% doluluq və $5.6M təxmini gəlir göstəricilərini müəyyən etdim.
+Bu nəticələrə əsasən investorların yay mövsümündə daha yüksək qiymət strategiyalarını nəzərdən keçirə bilərlər.
+Amma bu strategiyanın etibarlılığını artırmaq üçün bir neçə ili əhatə edən məlumatların analiz edilməsini daha doğrudur.
+
+Insight 5 — Pricing Optimization
+What-if Analysis zamanı doluluq göstəricisini sabit saxlayaraq qiymətlərin 20% artırılmasının təxmini gəliri $59.42M-dan $71.30M-a yüksəldə biləcəyini müəyyən etdim.
+Bu nəticəyə əsasən investorların müxtəlif qiymət ssenarilərini qiymətləndirərək optimal qiymət strategiyası üzərində işləməsini tövsiyə edirəm.
+Lakin qiymət dəyişikliklərinin real tələbat və doluluq üzərindəki təsiri də ayrıca olaraq araşdırılmalıdır.
+
+7. Dashboard funksionallıqları — Interactive Dashboard Features
+
+-Drill-through:İstifadəçinin seçdiyi ərazi üzrə daha detallı analizə keçə bilməsi üçün Drill-through səhifəsi yaratdım.
+-Investment Target:Median qiymət və median doluluq benchmark-larından yüksək göstəricilərə malik əraziləri müəyyənləşdirmək üçün xüsusi DAX measure yaratdım.
+-What-if Parameter:Qiymət dəyişikliklərinin təxmini gəlirə təsirini qiymətləndirmək üçün dinamik analiz hazırladım.
+-Conditional Formatting:Əhəmiyyətli göstəriciləri vizual olaraq fərqləndirmək və müqayisəni asanlaşdırmaq üçün şərti formatlaşdırmadan istifadə etdim.
+-Bookmarks:İstifadəçilərin fərqli vizual görünüşlər arasında interaktiv şəkildə keçid edə bilməsini təmin etdim.
+-Map Visual:Ərazilərin coğrafi mövqeyini göstərmək üçün latitude və longitude sütunlarından istifadə edərək xəritə vizualı yaratdım.Dairələrin ölçüsünü elan sayına, rəngini isə median qiymət göstəricisinə əsasən müəyyən etdim.
+-Dynamic TOPN:Xəritə vizualına əlavə olaraq TOPN funksiyasından istifadə edərək dinamik measure yaratdım. Bunun vasitəsilə istifadəçinin slicer-də seçdiyi saya uyğun olaraq yalnız ən yüksək median qiymətə malik əraziləri xəritədə göstərməsini təmin etdim.
+
+
